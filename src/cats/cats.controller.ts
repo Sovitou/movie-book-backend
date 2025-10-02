@@ -7,36 +7,36 @@ import {
   Param,
   Delete,
 } from '@nestjs/common';
-import { CatService } from './cat.service';
+import { CatsService } from './cats.service';
 import { CreateCatDto } from './dto/create-cat.dto';
 import { UpdateCatDto } from './dto/update-cat.dto';
 
-@Controller('cat')
-export class CatController {
-  constructor(private readonly catService: CatService) {}
+@Controller('cats')
+export class CatsController {
+  constructor(private readonly catsService: CatsService) {}
 
   @Post()
   create(@Body() createCatDto: CreateCatDto) {
-    return this.catService.create(createCatDto);
+    return this.catsService.create(createCatDto);
   }
 
   @Get()
   findAll() {
-    return this.catService.findAll();
+    return this.catsService.findAll();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.catService.findOne(+id);
+    return this.catsService.findOne(+id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateCatDto: UpdateCatDto) {
-    return this.catService.update(+id, updateCatDto);
+    return this.catsService.update(+id, updateCatDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.catService.remove(+id);
+    return this.catsService.remove(+id);
   }
 }

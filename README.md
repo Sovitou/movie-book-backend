@@ -1,98 +1,184 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Movie Ticket Booking Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+This document outlines the requirements and design for a simple movie ticket booking backend system using Nest.js. The system emphasizes modular architecture, robust authentication, data validation, and clean code practices.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🎯 Objectives
 
-## Description
+- Develop a backend API for managing essential entities: movies, theaters, showtimes, and bookings.
+- Implement JWT-based authentication with role-based access control (USER and ADMIN).
+- Apply core Nest.js patterns: Modules, Controllers, Services, DTOs, Guards, Pipes, and Interceptors.
+- Ensure a clean, maintainable code structure adhering to the principle of separation of concerns.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 🏗️ Core Modules
 
-## Project setup
+### 1. AuthModule
 
-```bash
-$ pnpm install
+- **Functionality**:
+  - User registration.
+  - User login, returning a JSON Web Token (JWT).
+  - Secure storage of passwords using bcrypt.
+  - Support for `USER` (default) and `ADMIN` roles.
+
+### 2. UserModule
+
+- **Functionality**:
+  - Retrieve the current user's profile (`/users/me`).
+  - Update the current user's profile.
+  - (Admin only) List all registered users.
+
+### 3. MovieModule
+
+- **Functionality**:
+  - **Admin**: Create, update, and delete movie entries.
+  - **Public**: List all movies and view individual movie details.
+- **Movie Fields**:
+  - `title`
+  - `description`
+  - `duration` (minutes)
+  - `genre`
+  - `releaseDate`
+
+### 4. TheaterModule
+
+- **Functionality**:
+  - **Admin**: Manage theater information.
+  - **Public**: List all theaters and view individual theater details.
+- **Theater Fields**:
+  - `name`
+  - `location`
+  - `seats` (total number of seats)
+
+### 5. ShowtimeModule
+
+- **Functionality**:
+  - **Admin**: Schedule movies at specific theaters with defined start times and ticket prices.
+  - **Public**: List showtimes, with filtering options by movie or theater.
+- **Showtime Fields**:
+  - `movieId`
+  - `theaterId`
+  - `startTime`
+  - `price` (ticket price)
+
+### 6. BookingModule
+
+- **Functionality**:
+  - **User**: View available seats for a specific showtime.
+  - **User**: Book one or more selected seats for a showtime.
+- **Rules**:
+  - A seat cannot be double-booked for the same showtime.
+- **Booking Fields**:
+  - `userId`
+  - `showtimeId`
+  - `seats` (e.g., "A1,A2")
+  - `totalPrice`
+
+## 📌 API Endpoints
+
+### Auth
+
+- `POST /auth/register` → Register a new user.
+- `POST /auth/login` → Log in and return a JWT.
+
+### Users
+
+- `GET /users/me` → Get the current authenticated user's profile.
+- `PATCH /users/me` → Update the current authenticated user's profile.
+- `GET /users` → (Admin only) List all users.
+
+### Movies
+
+- `POST /movies` → (Admin only) Add a new movie.
+- `GET /movies` → List all movies.
+- `GET /movies/:id` → Get details for a specific movie.
+- `PATCH /movies/:id` → (Admin only) Update an existing movie.
+- `DELETE /movies/:id` → (Admin only) Delete a movie.
+
+### Theaters
+
+- `POST /theaters` → (Admin only) Add a new theater.
+- `GET /theaters` → List all theaters.
+- `GET /theaters/:id` → Get details for a specific theater.
+
+### Showtimes
+
+- `POST /showtimes` → (Admin only) Create a new showtime.
+- `GET /showtimes` → List showtimes (supports `movieId` and `theaterId` query filters).
+
+### Bookings
+
+- `POST /bookings` → Book tickets for a specific showtime and seats.
+- `GET /bookings/me` → View bookings made by the current authenticated user.
+- `GET /bookings/:id` → Get details for a specific booking.
+
+## 🗄️ Database Schema (Suggested Prisma/SQL-like)
+
+```typescript
+// User Model
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   // 'USER' | 'ADMIN'
+  bookings  Booking[]
+}
+
+// Movie Model
+model Movie {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  duration    Int
+  genre       String
+  releaseDate DateTime
+  showtimes   Showtime[]
+}
+
+// Theater Model
+model Theater {
+  id       Int      @id @default(autoincrement())
+  name     String
+  location String
+  seats    Int      // Total number of seats
+  showtimes Showtime[]
+}
+
+// Showtime Model
+model Showtime {
+  id        Int      @id @default(autoincrement())
+  movieId   Int
+  movie     Movie    @relation(fields: [movieId], references: [id])
+  theaterId Int
+  theater   Theater  @relation(fields: [theaterId], references: [id])
+  startTime DateTime
+  price     Int
+  bookings  Booking[]
+
+  @@unique([movieId, theaterId, startTime]) // Prevent duplicate showtimes
+}
+
+// Booking Model
+model Booking {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  showtimeId Int
+  showtime   Showtime @relation(fields: [showtimeId], references: [id])
+  seats      String   // Comma-separated string of seat identifiers (e.g., "A1,A2,A3")
+  totalPrice Int
+
+  @@unique([showtimeId, seats]) // Ensure unique booking for showtime and specific seats.
+                                // Note: More robust seat management might use a separate Seat model                       // or handle individual seat booking statuses within the application logic.
+}
 ```
 
-## Compile and run the project
+## ✅ Acceptance Criteria
 
-```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Users must be able to register, log in, and manage their personal profiles.
+- Administrators must have full management capabilities over movies, theaters, and showtimes.
+- All users must be able to view lists of movies, theaters, and showtimes.
+- Users must be able to successfully book available seats for a chosen showtime.
+- The system must prevent any attempt at double-booking the same seat for the same showtime.
+- All API endpoints must utilize Data Transfer Objects (DTOs) in conjunction with Nest.js's `ValidationPipe` for input validation.
+- Authentication and role-based authorization must be enforced using Nest.js Guards.
+- All errors within the API should be handled gracefully using Nest.js Exception Filters, providing consistent and informative responses.
