@@ -168,7 +168,7 @@ model Booking {
   totalPrice Int
 
   @@unique([showtimeId, seats]) // Ensure unique booking for showtime and specific seats.
-                                // Note: More robust seat management might use a separate Seat model                       // or handle individual seat booking statuses within the application logic.
+                                
 }
 ```
 
